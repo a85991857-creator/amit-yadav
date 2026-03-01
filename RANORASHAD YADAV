@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC (3 Year) Foundation Batch - Hindi Medium</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+min-height:100vh;
+}
+
+/* LOGIN */
+#loginPage{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.login-box{
+background:white;
+color:black;
+padding:30px;
+border-radius:15px;
+width:300px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+
+.login-box input{
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+.login-box button{
+width:100%;
+padding:10px;
+background:#243b55;
+color:white;
+border:none;
+cursor:pointer;
+border-radius:5px;
+}
+
+/* HEADER */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 20px;
+background:linear-gradient(90deg,#ff512f,#dd2476);
+}
+
+header h2{font-size:18px;}
+
+header button{
+padding:6px 12px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+/* DASHBOARD */
+#dashboard{display:none;}
+
+.details{
+padding:20px;
+background:#ffffff10;
+margin:15px;
+border-radius:15px;
+}
+
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+padding:20px;
+}
+
+.card{
+background:#ffffff10;
+padding:15px;
+border-radius:15px;
+text-align:center;
+transition:0.3s;
+box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+.card:hover{
+transform:translateY(-5px);
+background:linear-gradient(45deg,#ff512f,#dd2476);
+}
+
+.btn{
+display:inline-block;
+padding:7px 12px;
+margin:5px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+text-decoration:none;
+}
+
+.video{background:#00c6ff;color:white;}
+.notes{background:#ffcc00;color:black;}
+.delete{background:red;color:white;}
+
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+justify-content:center;
+align-items:center;
+}
+
+.modal iframe{
+width:90%;
+height:450px;
+border-radius:10px;
+}
+
+@media(max-width:600px){
+.modal iframe{height:250px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+<div class="login-box">
+<h2>Login</h2>
+<input type="text" id="username" placeholder="User ID">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+<header>
+<h2>UPSC (3 Year) Foundation Batch – Hindi Medium</h2>
+<div>
+<button onclick="logout()">Logout</button>
+</div>
+</header>
+
+<div class="details">
+<p>✔ Duration – 3 Years</p>
+<p>✔ Validity – 03 Nov 2029</p>
+<p>✔ Language – Hindi</p>
+<p>✔ Designed by AMIT YADAV</p>
+</div>
+
+<!-- ADMIN ADD SECTION -->
+<div id="adminPanel" style="display:none;padding:20px;">
+<h3>Add Lecture</h3>
+<input type="text" id="title" placeholder="Lecture Title">
+<input type="text" id="videoLink" placeholder="Video Embed Link">
+<input type="text" id="notesLink" placeholder="Notes PDF Link">
+<button onclick="addLecture()">Add Lecture</button>
+</div>
+
+<div class="container" id="lectureContainer"></div>
+
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal" id="videoModal" onclick="closeVideo()">
+<iframe id="videoFrame" src="" allowfullscreen></iframe>
+</div>
+
+<script>
+
+let userRole="";
+
+/* DEFAULT 62 LECTURE AUTO CREATE */
+if(!localStorage.getItem("lectures")){
+let defaultLectures=[];
+for(let i=1;i<=62;i++){
+defaultLectures.push({
+title:`Lecture ${i} || Geography NCERT`,
+video:"https://www.youtube.com/embed/d3XgPVnbfx0",
+notes:"#"
+});
+}
+localStorage.setItem("lectures",JSON.stringify(defaultLectures));
+}
+
+function login(){
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="student" && pass==="1234"){
+userRole="student";
+startDashboard();
+}
+else if(user==="admin" && pass==="admin123"){
+userRole="admin";
+startDashboard();
+document.getElementById("adminPanel").style.display="block";
+}
+else{
+alert("Wrong Login");
+}
+}
+
+function startDashboard(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="block";
+loadLectures();
+}
+
+function logout(){
+location.reload();
+}
+
+function loadLectures(){
+let lectures=JSON.parse(localStorage.getItem("lectures"));
+let container=document.getElementById("lectureContainer");
+container.innerHTML="";
+
+lectures.forEach((lec,index)=>{
+let card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<h3>${lec.title}</h3>
+<button class="btn video" onclick="openVideo('${lec.video}')">Watch</button>
+<a class="btn notes" href="${lec.notes}" target="_blank">Notes</a>
+${userRole==="admin" ? `<button class="btn delete" onclick="deleteLecture(${index})">Delete</button>`:""}
+`;
+
+container.appendChild(card);
+});
+}
+
+function addLecture(){
+let title=document.getElementById("title").value;
+let video=document.getElementById("videoLink").value;
+let notes=document.getElementById("notesLink").value;
+
+let lectures=JSON.parse(localStorage.getItem("lectures"));
+lectures.push({title,video,notes});
+localStorage.setItem("lectures",JSON.stringify(lectures));
+loadLectures();
+}
+
+function deleteLecture(index){
+let lectures=JSON.parse(localStorage.getItem("lectures"));
+lectures.splice(index,1);
+localStorage.setItem("lectures",JSON.stringify(lectures));
+loadLectures();
+}
+
+function openVideo(link){
+document.getElementById("videoFrame").src=link;
+document.getElementById("videoModal").style.display="flex";
+}
+
+function closeVideo(){
+document.getElementById("videoModal").style.display="none";
+document.getElementById("videoFrame").src="";
+}
+
+</script>
+
+</body>
+</html>
